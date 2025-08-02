@@ -1,0 +1,128 @@
+package pl.lj.iap_project.service.impl;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import pl.lj.iap_project.dto.AppUserRegistrationDto;
+import pl.lj.iap_project.entity.AppUser;
+import pl.lj.iap_project.entity.AppUserRole;
+import pl.lj.iap_project.entity.VerificationToken;
+import pl.lj.iap_project.repository.AppUserRepository;
+import pl.lj.iap_project.service.AppUserRoleService;
+import pl.lj.iap_project.service.AppUserService;
+import pl.lj.iap_project.service.VerificationTokenService;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+public class AppUserServiceImpl implements AppUserService {
+
+    private final AppUserRepository appUserRepository;
+    private final AppUserRoleService appUserRoleService;
+    private final VerificationTokenService verificationTokenService;
+    private final PasswordEncoder passwordEncoder;
+    private final JavaMailSender javaMailSender;
+
+    @Autowired
+    public AppUserServiceImpl(AppUserRepository appUserRepository,
+                              AppUserRoleService appUserRoleService,
+                              VerificationTokenService verificationTokenService,
+                              PasswordEncoder passwordEncoder,
+                              JavaMailSender javaMailSender) {
+        this.appUserRepository = appUserRepository;
+        this.appUserRoleService = appUserRoleService;
+        this.verificationTokenService = verificationTokenService;
+        this.passwordEncoder = passwordEncoder;
+        this.javaMailSender = javaMailSender;
+    }
+
+    @Override
+    public AppUser saveUser(AppUser user) {
+        return appUserRepository.save(user);
+    }
+
+    @Override
+    public Optional<AppUser> findByEmail(String email) {
+        return appUserRepository.findByEmail(email);
+    }
+
+    @Override
+    public void enableUser(String email) {
+        appUserRepository.findByEmail(email).ifPresent(user -> {
+            user.setEnabled(true);
+            appUserRepository.save(user);
+        });
+    }
+
+    @Override
+    public boolean confirmToken(String token) {
+        Optional<VerificationToken> optionalToken = verificationTokenService.findByToken(token);
+
+        if (optionalToken.isEmpty()) {
+            return false;
+        }
+
+        VerificationToken verificationToken = optionalToken.get();
+
+        if (verificationToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            return false;
+        }
+
+        AppUser user = verificationToken.getUser();
+        user.setEnabled(true);
+        appUserRepository.save(user);
+        return true;
+    }
+
+    @Override
+    public void registerUser(AppUserRegistrationDto dto) {
+        // Sprawdzenie czy e-mail już istnieje
+        if (appUserRepository.findByEmail(dto.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("Użytkownik o podanym adresie e-mail już istnieje.");
+        }
+
+        // Tworzenie użytkownika
+        AppUser user = new AppUser();
+        user.setFirstName(dto.getFirstName());
+        user.setLastName(dto.getLastName());
+        user.setEmail(dto.getEmail());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setEnabled(false); // aktywacja dopiero po kliknięciu w link
+
+        // Przypisanie roli
+        AppUserRole clientRole = appUserRoleService.getRoleByName("ROLE_CLIENT");
+        user.setRoles(Set.of(clientRole));
+
+        // Zapis użytkownika
+        appUserRepository.save(user);
+
+        // Tworzenie tokena
+        String token = UUID.randomUUID().toString();
+        VerificationToken verificationToken = new VerificationToken(
+                token,
+                LocalDateTime.now(),
+                LocalDateTime.now().plusHours(24),
+                user
+        );
+
+        // Zapis tokena
+        verificationTokenService.save(verificationToken);
+
+        // Wysyłanie wiadomości e-mail z linkiem aktywacyjnym
+        String link = "http://localhost:8080/api/registration/confirm?token=" + token;
+        String message = "Dziękujemy za rejestrację. Kliknij poniższy link, aby aktywować swoje konto:\n" + link;
+
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setTo(user.getEmail());
+        mailMessage.setSubject("Aktywacja konta");
+        mailMessage.setText(message);
+
+        javaMailSender.send(mailMessage);
+    }
+}
