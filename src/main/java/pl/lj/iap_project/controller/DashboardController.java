@@ -1,0 +1,30 @@
+package pl.lj.iap_project.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import java.security.Principal;
+
+@Controller
+public class DashboardController {
+
+
+    /*
+    @GetMapping("/dashboard")
+    public String dashboard(Principal principal, Model model) {
+        model.addAttribute("email", principal.getName());
+        return "dashboard";
+    }
+     */
+
+    @GetMapping("/dashboard")
+    public String dashboard(Principal principal, Model model) {
+        if (principal != null) {
+            model.addAttribute("user", principal.getName());
+        } else {
+            model.addAttribute("user", "Gość"); // albo "Niezalogowany"
+        }
+        return "dashboard";
+    }
+}
