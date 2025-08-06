@@ -82,12 +82,12 @@ public class AppUserServiceImpl implements AppUserService {
 
     @Override
     public void registerUser(AppUserRegistrationDto dto) {
-        // Sprawdzenie czy e-mail już istnieje
+        // is email used already
         if (appUserRepository.findByEmail(dto.getEmail()).isPresent()) {
             throw new IllegalArgumentException("Użytkownik o podanym adresie e-mail już istnieje.");
         }
 
-        // Tworzenie użytkownika
+        // creating user
         AppUser user = new AppUser();
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());
@@ -95,14 +95,14 @@ public class AppUserServiceImpl implements AppUserService {
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setEnabled(false); // aktywacja dopiero po kliknięciu w link
 
-        // Przypisanie roli
+        // user role
         AppUserRole clientRole = appUserRoleService.getRoleByName("ROLE_CLIENT");
         user.setRoles(Set.of(clientRole));
 
-        // Zapis użytkownika
+        // saving user
         appUserRepository.save(user);
 
-        // Tworzenie tokena
+        // creating token
         String token = UUID.randomUUID().toString();
         VerificationToken verificationToken = new VerificationToken(
                 token,
@@ -111,10 +111,10 @@ public class AppUserServiceImpl implements AppUserService {
                 user
         );
 
-        // Zapis tokena
+        // saving token
         verificationTokenService.save(verificationToken);
 
-        // Wysyłanie wiadomości e-mail z linkiem aktywacyjnym
+        // sending activation email
         String link = "http://localhost:8080/api/registration/confirm?token=" + token;
         String message = "Dziękujemy za rejestrację. Kliknij poniższy link, aby aktywować swoje konto:\n" + link;
 

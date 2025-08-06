@@ -11,16 +11,16 @@ public class AppUserRole {
 
     private String role;
 
-    // Konstruktor bezargumentowy (wymagany przez JPA)
+
     public AppUserRole() {
     }
 
-    // Konstruktor z argumentem: rola
+
     public AppUserRole(String role) {
         this.role = role;
     }
 
-    // Gettery i settery
+
     public Long getId() { return id; }
 
     public void setId(Long id) { this.id = id; }

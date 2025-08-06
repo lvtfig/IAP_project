@@ -29,7 +29,7 @@ public class VerificationToken {
         this.user = user;
     }
 
-    // Gettery i settery
+
 
     public Long getId() { return id; }
 

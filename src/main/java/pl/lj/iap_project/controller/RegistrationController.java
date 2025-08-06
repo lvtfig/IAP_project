@@ -8,15 +8,18 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import pl.lj.iap_project.dto.AppUserRegistrationDto;
 import pl.lj.iap_project.service.AppUserService;
+import pl.lj.iap_project.service.RecaptchaService;
 
 @Controller
 public class RegistrationController {
 
     private final AppUserService appUserService;
+    private final RecaptchaService recaptchaService;
 
     @Autowired
-    public RegistrationController(AppUserService appUserService) {
+    public RegistrationController(AppUserService appUserService, RecaptchaService recaptchaService) {
         this.appUserService = appUserService;
+        this.recaptchaService = recaptchaService;
     }
 
     @GetMapping("/register")
@@ -28,7 +31,15 @@ public class RegistrationController {
     @PostMapping("/register")
     public String register(@ModelAttribute("appUser") @Valid AppUserRegistrationDto userDto,
                            BindingResult result,
+                           @RequestParam(name = "g-recaptcha-response") String recaptchaResponse,
                            Model model) {
+        // Walidacja recaptcha
+        boolean isCaptchaValid = recaptchaService.verifyCaptcha(recaptchaResponse);
+        if (!isCaptchaValid) {
+            model.addAttribute("captchaError", "Potwierdź, że nie jesteś robotem.");
+            return "register";
+        }
+
         if (result.hasErrors()) {
             return "register";
         }
@@ -36,7 +47,7 @@ public class RegistrationController {
         try {
             appUserService.registerUser(userDto);
         } catch (IllegalArgumentException e) {
-            model.addAttribute("error", e.getMessage()); // zmieniono nazwę na 'error'
+            model.addAttribute("error", e.getMessage());
             return "register";
         }
 

@@ -8,7 +8,7 @@ public class LoginController {
 
     @GetMapping("/login")
     public String showLoginPage() {
-        return "login";  // odnosi się do pliku login.jsp
+        return "login";
     }
 
 }

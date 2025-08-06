@@ -19,7 +19,7 @@ public class AppUser {
 
     private String lastName;
 
-    private boolean enabled = false; // czy konto aktywne (np. po potwierdzeniu maila)
+    private boolean enabled = false; // is account activated
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -29,7 +29,7 @@ public class AppUser {
     )
     private Set<AppUserRole> roles = new HashSet<>();
 
-    // Gettery i settery
+
 
     public Long getId() { return id; }
 

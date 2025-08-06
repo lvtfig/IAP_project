@@ -16,7 +16,7 @@ public class Vehicle {
     private boolean available = true;
 
     public Vehicle() {
-        // Bezargumentowy konstruktor wymagany przez JPA
+
     }
 
     public Vehicle(String model, int year, int horsepower, String imageUrl, boolean available) {
@@ -27,7 +27,7 @@ public class Vehicle {
         this.available = available;
     }
 
-    // GETTERY I SETTERY
+
 
     public Long getId() {
         return id;

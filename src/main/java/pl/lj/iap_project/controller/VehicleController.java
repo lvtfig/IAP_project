@@ -19,6 +19,6 @@ public class VehicleController {
     @GetMapping("/offer")
     public String showOfferPage(Model model) {
         model.addAttribute("vehicles", vehicleService.findAll());
-        return "offer"; // będzie szukać pliku offer.jsp
+        return "offer";
     }
 }

@@ -15,6 +15,10 @@
         <div class="alert alert-danger">${error}</div>
     </c:if>
 
+    <c:if test="${not empty captchaError}">
+        <div class="alert alert-danger">${captchaError}</div>
+    </c:if>
+
     <form:form method="post" modelAttribute="appUser" cssClass="needs-validation" novalidate="true">
         <div class="mb-3">
             <form:label path="firstName">Imię</form:label>
@@ -39,6 +43,10 @@
             <form:password path="password" cssClass="form-control"/>
             <form:errors path="password" cssClass="text-danger"/>
         </div>
+
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+        <div class="g-recaptcha mb-3" data-sitekey="6Ldqg18rAAAAAHXl8Q5XgMfyBjKOcqoz3CwEnP68"></div>
 
         <button type="submit" class="btn btn-primary">Zarejestruj się</button>
     </form:form>

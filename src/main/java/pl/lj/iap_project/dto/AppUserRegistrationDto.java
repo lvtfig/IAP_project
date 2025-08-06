@@ -9,6 +9,8 @@ import lombok.Setter;
 @Setter
 public class AppUserRegistrationDto {
 
+    private String recaptchaResponse;
+
     @NotBlank(message = "Imię jest wymagane")
     private String firstName;
 
