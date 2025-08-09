@@ -27,6 +27,9 @@ public class SecurityConfiguration {
     @Autowired
     private UserDetailsService userDetailsService; // ← Spring sam wykryje AppUserDetailsServiceImpl
 
+    @Autowired
+    private CustomAuthenticationSuccessHandler successHandler;
+
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -70,18 +73,21 @@ public class SecurityConfiguration {
         http.authenticationProvider(authenticationProvider(passwordEncoder())) // ← TO DODAĆ
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(
-                                "/register", "/login", "/hello", "/api/registration/**",
+                        .requestMatchers("/register", "/login", "/hello", "/api/registration/**",
                                 "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico", "/",
-                                "/register-success", "/registration-success"
-                        ).permitAll()
+                                "/register-success", "/registration-success").permitAll()
+
+                        .requestMatchers("/dashboard").hasAuthority("ROLE_CLIENT")
+                        .requestMatchers("/dashboard-manager").hasAuthority("ROLE_MANAGER")
+                        .requestMatchers("/dashboard-admin").hasAuthority("ROLE_ADMIN")
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
+                        .successHandler(successHandler) // ← zamiast .defaultSuccessUrl(...)
                         .failureUrl("/login?error=true")
-                        .defaultSuccessUrl("/dashboard")
                         .permitAll()
                 )
                 .logout(logout -> logout

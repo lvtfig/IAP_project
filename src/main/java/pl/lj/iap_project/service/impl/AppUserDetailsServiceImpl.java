@@ -27,11 +27,15 @@ public class AppUserDetailsServiceImpl implements AppUserDetailsService {
             throw new UsernameNotFoundException("Konto użytkownika nie zostało jeszcze aktywowane");
         }
 
-        return new User(
+        return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
                 user.getPassword(),
+                user.isEnabled(),
+                true,
+                true,
+                true,
                 user.getRoles().stream()
-                        .map(role -> new SimpleGrantedAuthority(role.getRole()))
+                        .map(role -> new SimpleGrantedAuthority(role.getRole())) // <- ważne
                         .toList()
         );
     }
