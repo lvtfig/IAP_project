@@ -18,12 +18,46 @@
                         <h5 class="card-title">${vehicle.model}</h5>
                         <p>Rok: ${vehicle.year}</p>
                         <p>Konie mechaniczne: ${vehicle.horsepower}</p>
-                        <form action="/reserve" method="post">
-                            <input type="hidden" name="id" value="${vehicle.id}"/>
-                            <button class="btn btn-primary" ${!vehicle.available ? "disabled" : ""}>
-                                    ${vehicle.available ? "Zarezerwuj" : "Niedostępny"}
-                            </button>
-                        </form>
+
+                        <c:set var="isConfirmed" value="false"/>
+                        <c:set var="isPending" value="false"/>
+                        <c:set var="isPendingForUser" value="false"/>
+
+                        <c:forEach var="r" items="${confirmedReservations}">
+                            <c:if test="${r.vehicle.id == vehicle.id}">
+                                <c:set var="isConfirmed" value="true"/>
+                            </c:if>
+                        </c:forEach>
+
+                        <c:forEach var="r" items="${pendingReservations}">
+                            <c:if test="${r.vehicle.id == vehicle.id}">
+                                <c:set var="isPending" value="true"/>
+                                <c:if test="${r.customer.email == currentUserEmail}">
+                                    <c:set var="isPendingForUser" value="true"/>
+                                </c:if>
+                            </c:if>
+                        </c:forEach>
+
+                        <c:choose>
+                            <c:when test="${isConfirmed}">
+                                <button class="btn btn-secondary" disabled>Zarezerwowany</button>
+                            </c:when>
+                            <c:when test="${isPending}">
+                                <c:choose>
+                                    <c:when test="${isPendingForUser}">
+                                        <button class="btn btn-warning" disabled>Oczekiwanie na rezerwację</button>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <button class="btn btn-secondary" disabled>Niedostępny (oczekuje)</button>
+                                    </c:otherwise>
+                                </c:choose>
+                            </c:when>
+                            <c:otherwise>
+                                <form action="/reserve/${vehicle.id}" method="post">
+                                    <button class="btn btn-primary">Zarezerwuj</button>
+                                </form>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </div>
             </div>

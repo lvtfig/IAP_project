@@ -78,7 +78,8 @@ public class SecurityConfiguration {
                                 "/register-success", "/registration-success").permitAll()
 
                         .requestMatchers("/dashboard").hasAuthority("ROLE_CLIENT")
-                        .requestMatchers("/dashboard-manager").hasAuthority("ROLE_MANAGER")
+                        .requestMatchers("/dashboard-manager", "/all-reservations", "reservation/accept/**",
+                                "reservation/reject/**").hasAuthority("ROLE_MANAGER")
                         .requestMatchers("/dashboard-admin").hasAuthority("ROLE_ADMIN")
 
                         .anyRequest().authenticated()

@@ -1,36 +1,103 @@
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
 <html>
 <head>
     <title>Moje rezerwacje</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
 </head>
-<body>
-<div class="container mt-4">
-    <h2>Twoje rezerwacje</h2>
+<body class="p-4">
+<div class="container">
+    <h2>Twoje aktywne rezerwacje</h2>
+
+    <!-- Komunikaty -->
+    <c:if test="${not empty param.success}">
+        <div class="alert alert-success mt-3">Operacja zakończona sukcesem: ${param.success}</div>
+    </c:if>
+    <c:if test="${not empty param.error}">
+        <div class="alert alert-danger mt-3">Błąd: ${param.error}</div>
+    </c:if>
+
     <c:choose>
-        <c:when test="${not empty reservations}">
-            <div class="row">
-                <c:forEach var="reservation" items="${reservations}">
-                    <div class="col-md-4">
-                        <div class="card mb-4">
-                            <img src="${reservation.vehicle.imageUrl}" class="card-img-top" alt="Pojazd">
-                            <div class="card-body">
-                                <h5 class="card-title">${reservation.vehicle.model}</h5>
-                                <p>Rok: ${reservation.vehicle.year}</p>
-                                <p>Konie mechaniczne: ${reservation.vehicle.horsepower}</p>
-                                <p><strong>Status:</strong> Zarezerwowany</p>
-                            </div>
-                        </div>
-                    </div>
-                </c:forEach>
-            </div>
+        <c:when test="${empty activeReservations}">
+            <p class="mt-3">Brak aktywnych rezerwacji.</p>
         </c:when>
         <c:otherwise>
-            <p>Nie masz jeszcze żadnych rezerwacji.</p>
+            <table class="table mt-3">
+                <thead>
+                <tr>
+                    <th>Pojazd</th>
+                    <th>Status</th>
+                    <th>Utworzona</th>
+                    <th>Akcja</th>
+                </tr>
+                </thead>
+                <tbody>
+                <c:forEach var="reservation" items="${activeReservations}">
+                    <tr>
+                        <td>${reservation.vehicle.model}</td>
+                        <td>${reservation.status}</td>
+                        <td>${reservation.createdAt}</td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${reservation.status == 'PENDING'}">
+                                    <form action="/reservation/cancel/${reservation.id}" method="post">
+                                        <button class="btn btn-warning btn-sm">Anuluj</button>
+                                    </form>
+                                </c:when>
+                                <c:when test="${reservation.status == 'CONFIRMED'}">
+                                    <form action="/reservation/finish/${reservation.id}" method="post">
+                                        <button class="btn btn-success btn-sm">Zakończ rezerwację</button>
+                                    </form>
+                                </c:when>
+                                <c:otherwise>
+                                    —
+                                </c:otherwise>
+                            </c:choose>
+                        </td>
+                    </tr>
+                </c:forEach>
+                </tbody>
+            </table>
         </c:otherwise>
     </c:choose>
+
+    <h3 class="mt-5">Historia rezerwacji</h3>
+    <c:choose>
+        <c:when test="${empty completedReservations}">
+            <p class="mt-3">Brak zakończonych lub odrzuconych rezerwacji.</p>
+        </c:when>
+        <c:otherwise>
+            <table class="table mt-3">
+                <thead>
+                <tr>
+                    <th>Pojazd</th>
+                    <th>Status</th>
+                    <th>Utworzona</th>
+                    <th>Decyzja</th>
+                </tr>
+                </thead>
+                <tbody>
+                <c:forEach var="reservation" items="${completedReservations}">
+                    <tr>
+                        <td>${reservation.vehicle.model}</td>
+                        <td>${reservation.status}</td>
+                        <td>${reservation.createdAt}</td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${reservation.status == 'REJECTED'}">Rezerwacja odrzucona</c:when>
+                                <c:when test="${reservation.status == 'CANCELLED_BY_USER'}">Rezerwacja anulowana</c:when>
+                                <c:otherwise>Zakończona</c:otherwise>
+                            </c:choose>
+                        </td>
+                    </tr>
+                </c:forEach>
+                </tbody>
+            </table>
+        </c:otherwise>
+    </c:choose>
+
+    <a href="/dashboard" class="btn btn-secondary mt-3">Powrót do panelu</a>
 </div>
 </body>
 </html>
