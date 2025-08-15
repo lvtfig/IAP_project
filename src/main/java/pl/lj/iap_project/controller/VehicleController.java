@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import pl.lj.iap_project.entity.ReservationStatus;
 import pl.lj.iap_project.service.ReservationService;
 import pl.lj.iap_project.service.VehicleService;
+import pl.lj.iap_project.util.RoleUtils;
 
 import java.security.Principal;
 
@@ -29,6 +30,7 @@ public class VehicleController {
         model.addAttribute("confirmedReservations", reservationService.findByStatusAndCompleted(ReservationStatus.CONFIRMED, false));
         model.addAttribute("pendingReservations", reservationService.findByStatus(ReservationStatus.PENDING));
         model.addAttribute("currentUserEmail", principal != null ? principal.getName() : "");
+        model.addAttribute("dashboardUrl", RoleUtils.getDashboardRedirectPath());
         return "offer";
     }
 }

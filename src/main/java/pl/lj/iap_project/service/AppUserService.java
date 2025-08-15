@@ -3,6 +3,7 @@ package pl.lj.iap_project.service;
 import pl.lj.iap_project.dto.AppUserRegistrationDto;
 import pl.lj.iap_project.entity.AppUser;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface AppUserService {
@@ -12,4 +13,5 @@ public interface AppUserService {
     //void registerUser(AppUser user);
     void registerUser(AppUserRegistrationDto dto);
     boolean confirmToken(String token);
+    List<AppUser> findAll();
 }

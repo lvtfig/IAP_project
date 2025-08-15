@@ -57,6 +57,6 @@
     </tbody>
 </table>
 
-<a href="/dashboard-manager" class="btn btn-secondary">Powrót do panelu</a>
+<a href="${dashboardUrl}" class="btn btn-secondary mt-3">Powrót do panelu</a>
 </body>
 </html>

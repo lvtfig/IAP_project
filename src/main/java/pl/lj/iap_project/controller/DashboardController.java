@@ -33,4 +33,10 @@ public class DashboardController {
         model.addAttribute("username", principal.getName());
         return "dashboard-manager";
     }
+
+    @GetMapping("/dashboard-admin")
+    public String dashboardAdmin(Principal principal, Model model) {
+        model.addAttribute("username", principal.getName());
+        return "dashboard-admin";
+    }
 }

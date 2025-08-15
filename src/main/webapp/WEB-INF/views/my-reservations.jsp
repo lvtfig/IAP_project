@@ -97,7 +97,7 @@
         </c:otherwise>
     </c:choose>
 
-    <a href="/dashboard" class="btn btn-secondary mt-3">Powrót do panelu</a>
+    <a href="${dashboardUrl}" class="btn btn-secondary mt-3">Powrót do panelu</a>
 </div>
 </body>
 </html>

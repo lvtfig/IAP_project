@@ -13,7 +13,7 @@
 
     <div class="mt-4">
         <a href="/all-reservations" class="btn btn-outline-primary">Wszystkie rezerwacje</a>
-        <a href="/clients" class="btn btn-outline-secondary">Lista klientów</a>
+        <a href="/client-list" class="btn btn-outline-secondary">Lista klientów</a>
         <a href="/logout" class="btn btn-outline-danger">Wyloguj się</a>
     </div>
 

@@ -77,9 +77,9 @@ public class SecurityConfiguration {
                                 "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico", "/",
                                 "/register-success", "/registration-success").permitAll()
 
-                        .requestMatchers("/dashboard").hasAuthority("ROLE_CLIENT")
-                        .requestMatchers("/dashboard-manager", "/all-reservations", "reservation/accept/**",
-                                "reservation/reject/**").hasAuthority("ROLE_MANAGER")
+                        .requestMatchers("/dashboard").hasAnyAuthority("ROLE_CLIENT", "ROLE_ADMIN")
+                        .requestMatchers("/dashboard-manager", "/all-reservations", "/reservation/accept/**",
+                                "/reservation/reject/**", "/client-list").hasAnyAuthority("ROLE_MANAGER", "ROLE_ADMIN")
                         .requestMatchers("/dashboard-admin").hasAuthority("ROLE_ADMIN")
 
                         .anyRequest().authenticated()

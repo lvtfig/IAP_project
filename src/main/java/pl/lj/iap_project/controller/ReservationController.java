@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pl.lj.iap_project.entity.*;
 import pl.lj.iap_project.service.*;
+import pl.lj.iap_project.util.RoleUtils;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -68,6 +69,7 @@ public class ReservationController {
     @GetMapping("/all-reservations")
     public String showAllReservations(Model model) {
         model.addAttribute("reservations", reservationService.findAll());
+        model.addAttribute("dashboardUrl", RoleUtils.getDashboardRedirectPath());
         return "all-reservations";
     }
 
@@ -113,6 +115,7 @@ public class ReservationController {
 
         model.addAttribute("activeReservations", activeReservations);
         model.addAttribute("completedReservations", historyReservations);
+        model.addAttribute("dashboardUrl", RoleUtils.getDashboardRedirectPath());
 
         return "my-reservations";
     }

@@ -125,4 +125,9 @@ public class AppUserServiceImpl implements AppUserService {
 
         javaMailSender.send(mailMessage);
     }
+
+    @Override
+    public List<AppUser> findAll() {
+        return appUserRepository.findAll();
+    }
 }
