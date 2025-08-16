@@ -77,7 +77,7 @@ public class SecurityConfiguration {
                                 "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico", "/",
                                 "/register-success", "/registration-success").permitAll()
 
-                        .requestMatchers("/dashboard").hasAnyAuthority("ROLE_CLIENT", "ROLE_ADMIN")
+                        .requestMatchers("/dashboard", "/offer", "/my-reservations").hasAnyAuthority("ROLE_CLIENT", "ROLE_ADMIN")
                         .requestMatchers("/dashboard-manager", "/all-reservations", "/reservation/accept/**",
                                 "/reservation/reject/**", "/client-list").hasAnyAuthority("ROLE_MANAGER", "ROLE_ADMIN")
                         .requestMatchers("/dashboard-admin").hasAuthority("ROLE_ADMIN")
@@ -97,6 +97,9 @@ public class SecurityConfiguration {
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                         .permitAll()
+                )
+                .exceptionHandling(exception -> exception
+                        .accessDeniedPage("/access-denied")
                 )
                 .sessionManagement(session -> session
                         .maximumSessions(1)
