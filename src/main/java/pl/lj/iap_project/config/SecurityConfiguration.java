@@ -79,7 +79,8 @@ public class SecurityConfiguration {
 
                         .requestMatchers("/dashboard", "/offer", "/my-reservations").hasAnyAuthority("ROLE_CLIENT", "ROLE_ADMIN")
                         .requestMatchers("/dashboard-manager", "/all-reservations", "/reservation/accept/**",
-                                "/reservation/reject/**", "/client-list").hasAnyAuthority("ROLE_MANAGER", "ROLE_ADMIN")
+                                "/reservation/reject/**", "/client-list", "/delete-user/**").hasAnyAuthority("ROLE_MANAGER", "ROLE_ADMIN")
+                        .requestMatchers("/delete-user/**", "/edit-user/**").hasAnyRole("MANAGER", "ADMIN")
                         .requestMatchers("/dashboard-admin").hasAuthority("ROLE_ADMIN")
 
                         .anyRequest().authenticated()

@@ -8,6 +8,8 @@ import pl.lj.iap_project.entity.AppUser;
 import pl.lj.iap_project.repository.AppUserRepository;
 import pl.lj.iap_project.service.AppUserDetailsService;
 
+import java.util.Collections;
+
 @Service
 public class AppUserDetailsServiceImpl implements AppUserDetailsService {
 
@@ -34,9 +36,7 @@ public class AppUserDetailsServiceImpl implements AppUserDetailsService {
                 true,
                 true,
                 true,
-                user.getRoles().stream()
-                        .map(role -> new SimpleGrantedAuthority(role.getRole())) // <- ważne
-                        .toList()
+                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().getRole()))
         );
     }
 }

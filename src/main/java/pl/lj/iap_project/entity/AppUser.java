@@ -21,13 +21,9 @@ public class AppUser {
 
     private boolean enabled = false; // is account activated
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "user_roles",
-            joinColumns = @JoinColumn(name = "app_user_id"),
-            inverseJoinColumns = @JoinColumn(name = "app_user_role_id")
-    )
-    private Set<AppUserRole> roles = new HashSet<>();
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "app_user_role_id", nullable = false)
+    private AppUserRole role;
 
 
 
@@ -55,7 +51,11 @@ public class AppUser {
 
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
 
-    public Set<AppUserRole> getRoles() { return roles; }
+    public AppUserRole getRole() {
+        return role;
+    }
 
-    public void setRoles(Set<AppUserRole> roles) { this.roles = roles; }
+    public void setRole(AppUserRole role) {
+        this.role = role;
+    }
 }

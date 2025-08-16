@@ -6,6 +6,7 @@ import pl.lj.iap_project.entity.AppUserRole;
 import pl.lj.iap_project.repository.AppUserRoleRepository;
 import pl.lj.iap_project.service.AppUserRoleService;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -32,5 +33,15 @@ public class AppUserRoleServiceImpl implements AppUserRoleService {
     public AppUserRole getRoleByName(String role) {
         return appUserRoleRepository.findByRole(role)
                 .orElseThrow(() -> new RuntimeException("Role not found: " + role));
+    }
+
+    @Override
+    public List<AppUserRole> findAll() {
+        return appUserRoleRepository.findAll();
+    }
+
+    @Override
+    public Optional<AppUserRole> findById(Long id) {
+        return appUserRoleRepository.findById(id);
     }
 }

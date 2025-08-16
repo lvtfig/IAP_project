@@ -14,4 +14,8 @@ public interface AppUserService {
     void registerUser(AppUserRegistrationDto dto);
     boolean confirmToken(String token);
     List<AppUser> findAll();
+    void deleteUserById(Long id);
+    AppUser findById(Long id);
+    void updateUser(Long id, AppUser updatedUser);
+    void save(AppUser user);
 }

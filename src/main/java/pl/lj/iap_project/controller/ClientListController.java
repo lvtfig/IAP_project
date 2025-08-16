@@ -5,6 +5,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pl.lj.iap_project.entity.AppUser;
 import pl.lj.iap_project.entity.AppUserRole;
 import pl.lj.iap_project.service.AppUserService;
@@ -30,17 +34,17 @@ public class ClientListController {
         List<AppUser> users = appUserService.findAll();
 
         List<AppUser> admins = users.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getRole().equals("ROLE_ADMIN")))
+                .filter(u -> u.getRole() != null && u.getRole().getRole().equals("ROLE_ADMIN"))
                 .sorted(Comparator.comparingLong(AppUser::getId))
                 .collect(Collectors.toList());
 
         List<AppUser> managers = users.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getRole().equals("ROLE_MANAGER")))
+                .filter(u -> u.getRole() != null && u.getRole().getRole().equals("ROLE_MANAGER"))
                 .sorted(Comparator.comparingLong(AppUser::getId))
                 .collect(Collectors.toList());
 
         List<AppUser> clients = users.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getRole().equals("ROLE_CLIENT")))
+                .filter(u -> u.getRole() != null && u.getRole().getRole().equals("ROLE_CLIENT"))
                 .sorted(Comparator.comparingLong(AppUser::getId))
                 .collect(Collectors.toList());
 
@@ -50,5 +54,17 @@ public class ClientListController {
         model.addAttribute("dashboardUrl", RoleUtils.getDashboardRedirectPath());
 
         return "client-list";
+    }
+
+    @GetMapping("/delete-user/{id}")
+    @PreAuthorize("hasAnyAuthority('ROLE_MANAGER', 'ROLE_ADMIN')")
+    public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            appUserService.deleteUserById(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Użytkownik został usunięty.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Nie udało się usunąć użytkownika.");
+        }
+        return "redirect:/client-list";
     }
 }
