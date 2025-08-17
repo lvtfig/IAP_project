@@ -75,7 +75,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/register", "/login", "/hello", "/api/registration/**",
                                 "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico", "/",
-                                "/register-success", "/registration-success").permitAll()
+                                "/register-success", "/registration-success", "/api/vehicles").permitAll()
 
                         .requestMatchers("/dashboard", "/offer", "/my-reservations").hasAnyAuthority("ROLE_CLIENT", "ROLE_ADMIN")
                         .requestMatchers("/dashboard-manager", "/all-reservations", "/reservation/accept/**",

@@ -10,4 +10,5 @@ public interface VehicleService {
     void reserve(Long id);
     Optional<Vehicle> findById(Long id);
     void save(Vehicle vehicle);
+    List<Vehicle> getAllVehicles();
 }

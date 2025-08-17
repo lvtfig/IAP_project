@@ -16,8 +16,18 @@ public class VehicleServiceImpl implements VehicleService {
     private VehicleRepository vehicleRepository;
 
     @Override
+    public List<Vehicle> getAllVehicles() {
+        return vehicleRepository.findAll();
+    }
+
+    @Override
     public List<Vehicle> findAll() {
         return vehicleRepository.findAll();
+    }
+
+    @Override
+    public Optional<Vehicle> findById(Long id) {
+        return vehicleRepository.findById(id);
     }
 
     @Override
@@ -26,11 +36,6 @@ public class VehicleServiceImpl implements VehicleService {
                 .orElseThrow(() -> new RuntimeException("Vehicle not found"));
         vehicle.setAvailable(false);
         vehicleRepository.save(vehicle);
-    }
-
-    @Override
-    public Optional<Vehicle> findById(Long id) {
-        return vehicleRepository.findById(id);
     }
 
     @Override
