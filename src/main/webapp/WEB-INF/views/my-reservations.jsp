@@ -30,6 +30,7 @@
                     <th>Status</th>
                     <th>Utworzona</th>
                     <th>Akcja</th>
+                    <th>Faktura</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -55,6 +56,16 @@
                                 </c:otherwise>
                             </c:choose>
                         </td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${reservation.status == 'CONFIRMED' || reservation.status == 'COMPLETED'}">
+                                    <a href="/reservation/invoice/${reservation.id}" class="btn btn-primary btn-sm">Faktura</a>
+                                </c:when>
+                                <c:otherwise>
+                                    <button class="btn btn-secondary btn-sm" disabled>Faktura</button>
+                                </c:otherwise>
+                            </c:choose>
+                        </td>
                     </tr>
                 </c:forEach>
                 </tbody>
@@ -75,6 +86,7 @@
                     <th>Status</th>
                     <th>Utworzona</th>
                     <th>Decyzja</th>
+                    <th>Faktura</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -88,6 +100,16 @@
                                 <c:when test="${reservation.status == 'REJECTED'}">Rezerwacja odrzucona</c:when>
                                 <c:when test="${reservation.status == 'CANCELLED_BY_USER'}">Rezerwacja anulowana</c:when>
                                 <c:otherwise>Zakończona</c:otherwise>
+                            </c:choose>
+                        </td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${reservation.status == 'CONFIRMED' || reservation.status == 'COMPLETED'}">
+                                    <a href="/reservation/invoice/${reservation.id}" class="btn btn-primary btn-sm">Faktura</a>
+                                </c:when>
+                                <c:otherwise>
+                                    <button class="btn btn-secondary btn-sm" disabled>Faktura</button>
+                                </c:otherwise>
                             </c:choose>
                         </td>
                     </tr>

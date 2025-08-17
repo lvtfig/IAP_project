@@ -1,6 +1,8 @@
 package pl.lj.iap_project.controller;
 
+import java.io.IOException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -168,5 +170,41 @@ public class ReservationController {
         }
 
         return "redirect:/my-reservations?error=invalid_status";
+    }
+
+    @Autowired
+    private InvoiceService invoiceService;
+
+    @GetMapping("/reservation/invoice/{id}")
+    public void generateInvoice(@PathVariable Long id,
+                                @AuthenticationPrincipal UserDetails currentUser,
+                                HttpServletResponse response) {
+        try {
+            Reservation reservation = reservationService.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Reservation not found"));
+
+            if (!reservation.getCustomer().getEmail().equals(currentUser.getUsername())) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Brak dostępu do tej faktury.");
+                return;
+            }
+
+            if (reservation.getStatus() != ReservationStatus.CONFIRMED &&
+                    reservation.getStatus() != ReservationStatus.COMPLETED) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                        "Faktura dostępna tylko dla potwierdzonych lub zakończonych rezerwacji.");
+                return;
+            }
+
+            invoiceService.generateInvoice(reservation, response);
+
+        } catch (IOException e) {
+            // Wysłanie błędu tylko jeśli jeszcze nie wysłano
+            try {
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Błąd podczas generowania faktury.");
+            } catch (IOException ignored) {
+                // Jeśli nie uda się wysłać błędu — logowanie lub ciche zignorowanie
+            }
+        }
     }
 }
