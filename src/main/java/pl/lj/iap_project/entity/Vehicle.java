@@ -5,6 +5,9 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @JacksonXmlRootElement(localName = "vehicle")
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -29,6 +32,14 @@ public class Vehicle {
 
     @JacksonXmlProperty
     private boolean available = true;
+
+    @ManyToMany(cascade = {CascadeType.MERGE})
+    @JoinTable(
+            name = "vehicle_tags",
+            joinColumns = @JoinColumn(name = "vehicle_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private List<VehicleTag> tags = new ArrayList<>();
 
     public Vehicle() {}
 
@@ -82,5 +93,13 @@ public class Vehicle {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public List<VehicleTag> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<VehicleTag> tags) {
+        this.tags = tags;
     }
 }

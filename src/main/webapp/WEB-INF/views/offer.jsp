@@ -19,6 +19,14 @@
                         <p>Rok: ${vehicle.year}</p>
                         <p>Konie mechaniczne: ${vehicle.horsepower}</p>
 
+                        <c:if test="${not empty vehicle.tags}">
+                            <p><strong>Tagi:</strong>
+                                <c:forEach var="tag" items="${vehicle.tags}">
+                                    <span class="badge bg-info text-dark">${tag.name}</span>
+                                </c:forEach>
+                            </p>
+                        </c:if>
+
                         <c:set var="isConfirmed" value="false"/>
                         <c:set var="isPending" value="false"/>
                         <c:set var="isPendingForUser" value="false"/>
