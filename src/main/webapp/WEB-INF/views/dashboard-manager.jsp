@@ -9,7 +9,7 @@
 <body class="bg-light">
 <div class="container mt-5">
     <h2>Witaj na swoim dashboardzie!</h2>
-    <p>Zalogowany jako: <strong>${email}</strong></p>
+    <p>Zalogowany jako: <strong>${fullUserInfo}</strong></p>
 
     <div class="mt-4">
         <a href="/all-reservations" class="btn btn-outline-primary">Wszystkie rezerwacje</a>
@@ -17,9 +17,6 @@
         <a href="/logout" class="btn btn-outline-danger">Wyloguj się</a>
     </div>
 
-    <div class="mt-4">
-        <p>Więcej opcji będzie widocznych w zależności od Twojej roli.</p>
-    </div>
 </div>
 </body>
 </html>

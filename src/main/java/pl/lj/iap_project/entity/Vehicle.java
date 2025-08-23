@@ -1,6 +1,7 @@
 package pl.lj.iap_project.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import jakarta.persistence.*;
@@ -33,12 +34,17 @@ public class Vehicle {
     @JacksonXmlProperty
     private boolean available = true;
 
+    //@JacksonXmlProperty
+    //private int tags;
+
     @ManyToMany(cascade = {CascadeType.MERGE})
     @JoinTable(
             name = "vehicle_tags",
             joinColumns = @JoinColumn(name = "vehicle_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
+    @JacksonXmlElementWrapper(localName = "tags")
+    @JacksonXmlProperty(localName = "tag")
     private List<VehicleTag> tags = new ArrayList<>();
 
     public Vehicle() {}

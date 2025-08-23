@@ -1,5 +1,6 @@
 package pl.lj.iap_project.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ public class VehicleTag {
     private String name;
 
     @ManyToMany(mappedBy = "tags")
+    @JsonBackReference
     private Set<Vehicle> vehicles = new HashSet<>();
 
     public VehicleTag() {}

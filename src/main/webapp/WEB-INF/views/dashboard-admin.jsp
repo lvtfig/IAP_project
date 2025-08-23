@@ -9,7 +9,7 @@
 <body class="bg-light">
 <div class="container mt-5">
     <h2>Witaj na swoim dashboardzie!</h2>
-    <p>Zalogowany jako: <strong>${email}</strong></p>
+    <p>Zalogowany jako: <strong>${fullUserInfo}</strong></p>
 
     <div class="mt-4">
         <!-- Funkcje dostępne dla użytkowników -->
