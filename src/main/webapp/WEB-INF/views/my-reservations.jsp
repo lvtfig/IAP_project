@@ -11,9 +11,11 @@
     <h2>Twoje aktywne rezerwacje</h2>
 
     <!-- Komunikaty -->
+    <%--
     <c:if test="${not empty param.success}">
         <div class="alert alert-success mt-3">Operacja zakończona sukcesem: ${param.success}</div>
     </c:if>
+    --%>
     <c:if test="${not empty param.error}">
         <div class="alert alert-danger mt-3">Błąd: ${param.error}</div>
     </c:if>
@@ -34,11 +36,20 @@
                 </tr>
                 </thead>
                 <tbody>
-                <c:forEach var="reservation" items="${activeReservations}">
+                <c:forEach var="reservation" items="${activeReservations}" varStatus="loop">
                     <tr>
                         <td>${reservation.vehicle.model}</td>
-                        <td>${reservation.status}</td>
-                        <td>${reservation.createdAt}</td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${reservation.status == 'PENDING'}">Oczekująca</c:when>
+                                <c:when test="${reservation.status == 'CONFIRMED'}">Potwierdzona</c:when>
+                                <c:when test="${reservation.status == 'COMPLETED'}">Zakończona</c:when>
+                                <c:when test="${reservation.status == 'REJECTED'}">Odrzucona</c:when>
+                                <c:when test="${reservation.status == 'CANCELLED_BY_USER'}">Anulowana</c:when>
+                                <c:otherwise>${reservation.status}</c:otherwise>
+                            </c:choose>
+                        </td>
+                        <td>${activeDates[loop.index]}</td>
                         <td>
                             <c:choose>
                                 <c:when test="${reservation.status == 'PENDING'}">
@@ -85,23 +96,22 @@
                     <th>Pojazd</th>
                     <th>Status</th>
                     <th>Utworzona</th>
-                    <th>Decyzja</th>
                     <th>Faktura</th>
                 </tr>
                 </thead>
                 <tbody>
-                <c:forEach var="reservation" items="${completedReservations}">
+                <c:forEach var="reservation" items="${completedReservations}" varStatus="loop">
                     <tr>
                         <td>${reservation.vehicle.model}</td>
-                        <td>${reservation.status}</td>
-                        <td>${reservation.createdAt}</td>
                         <td>
                             <c:choose>
                                 <c:when test="${reservation.status == 'REJECTED'}">Rezerwacja odrzucona</c:when>
                                 <c:when test="${reservation.status == 'CANCELLED_BY_USER'}">Rezerwacja anulowana</c:when>
-                                <c:otherwise>Zakończona</c:otherwise>
+                                <c:when test="${reservation.status == 'COMPLETED'}">Zakończona</c:when>
+                                <c:otherwise>${reservation.status}</c:otherwise>
                             </c:choose>
                         </td>
+                        <td>${historyDates[loop.index]}</td>
                         <td>
                             <c:choose>
                                 <c:when test="${reservation.status == 'CONFIRMED' || reservation.status == 'COMPLETED'}">

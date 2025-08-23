@@ -21,7 +21,7 @@
     </tr>
     </thead>
     <tbody>
-    <c:forEach var="reservation" items="${reservations}">
+    <c:forEach var="reservation" items="${reservations}" varStatus="loop">
         <tr>
             <td>${reservation.id}</td>
             <td>${reservation.vehicle.model}</td>
@@ -35,8 +35,17 @@
                     </c:otherwise>
                 </c:choose>
             </td>
-            <td>${reservation.status}</td>
-            <td>${reservation.createdAt}</td>
+            <td>
+                <c:choose>
+                    <c:when test="${reservation.status == 'PENDING'}">Oczekująca</c:when>
+                    <c:when test="${reservation.status == 'CONFIRMED'}">Potwierdzona</c:when>
+                    <c:when test="${reservation.status == 'COMPLETED'}">Zakończona</c:when>
+                    <c:when test="${reservation.status == 'REJECTED'}">Rezerwacja odrzucona</c:when>
+                    <c:when test="${reservation.status == 'CANCELLED_BY_USER'}">Rezerwacja anulowana</c:when>
+                    <c:otherwise>${reservation.status}</c:otherwise>
+                </c:choose>
+            </td>
+            <td>${formattedDates[loop.index]}</td>
             <td>
                 <c:choose>
                     <c:when test="${reservation.status == 'PENDING'}">

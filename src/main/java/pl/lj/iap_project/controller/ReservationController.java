@@ -14,9 +14,11 @@ import pl.lj.iap_project.service.*;
 import pl.lj.iap_project.util.RoleUtils;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Controller
 public class ReservationController {
@@ -70,8 +72,17 @@ public class ReservationController {
 
     @GetMapping("/all-reservations")
     public String showAllReservations(Model model) {
-        model.addAttribute("reservations", reservationService.findAll());
+        List<Reservation> reservations = reservationService.findAll();
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+        List<String> formattedDates = reservations.stream()
+                .map(r -> r.getCreatedAt().format(formatter))
+                .collect(Collectors.toList());
+
+        model.addAttribute("reservations", reservations);
+        model.addAttribute("formattedDates", formattedDates);
         model.addAttribute("dashboardUrl", RoleUtils.getDashboardRedirectPath());
+
         return "all-reservations";
     }
 
@@ -115,8 +126,20 @@ public class ReservationController {
                 .sorted(Comparator.comparing(Reservation::getDecisionAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
+        List<String> formattedActiveDates = activeReservations.stream()
+                .map(r -> r.getCreatedAt().format(formatter))
+                .collect(Collectors.toList());
+
+        List<String> formattedHistoryDates = historyReservations.stream()
+                .map(r -> r.getCreatedAt().format(formatter))
+                .collect(Collectors.toList());
+
         model.addAttribute("activeReservations", activeReservations);
         model.addAttribute("completedReservations", historyReservations);
+        model.addAttribute("activeDates", formattedActiveDates);
+        model.addAttribute("historyDates", formattedHistoryDates);
         model.addAttribute("dashboardUrl", RoleUtils.getDashboardRedirectPath());
 
         return "my-reservations";
