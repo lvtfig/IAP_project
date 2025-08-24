@@ -25,9 +25,9 @@ public class UserManagementController {
     public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             appUserService.deleteUserById(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Użytkownik został usunięty.");
+            redirectAttributes.addFlashAttribute("flashSuccess", "flash.user.delete.success");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Nie udało się usunąć użytkownika.");
+            redirectAttributes.addFlashAttribute("flashError", "flash.user.delete.error");
         }
         return "redirect:/client-list";
     }
@@ -47,24 +47,32 @@ public class UserManagementController {
                              RedirectAttributes redirectAttributes,
                              Principal principal) {
 
-        AppUser currentUser = appUserService.findByEmail(principal.getName()).orElseThrow();
-        AppUser existingUser = appUserService.findById(id);
+        try {
+            AppUser currentUser = appUserService.findByEmail(principal.getName()).orElseThrow();
+            AppUser existingUser = appUserService.findById(id);
 
-        // aktualizacja tylko podstawowych pól
-        existingUser.setFirstName(updatedUser.getFirstName());
-        existingUser.setLastName(updatedUser.getLastName());
-        existingUser.setEmail(updatedUser.getEmail());
-        existingUser.setEnabled(updatedUser.isEnabled());
+            // aktualizacja tylko podstawowych pól
+            existingUser.setFirstName(updatedUser.getFirstName());
+            existingUser.setLastName(updatedUser.getLastName());
+            existingUser.setEmail(updatedUser.getEmail());
+            existingUser.setEnabled(updatedUser.isEnabled());
 
-        // jeśli edytuje admin – można zmienić rolę
-        if (currentUser.getRole().getRole().equals("ROLE_ADMIN") && roleId != null) {
-            AppUserRole newRole = appUserRoleService.findById(roleId)
-                    .orElseThrow(() -> new RuntimeException("Rola o podanym ID nie istnieje"));
-            existingUser.setRole(newRole);
+            // jeśli edytuje admin – można zmienić rolę
+            if (currentUser.getRole() != null
+                    && "ROLE_ADMIN".equals(currentUser.getRole().getRole())
+                    && roleId != null) {
+
+                AppUserRole newRole = appUserRoleService.findById(roleId)
+                        .orElseThrow(() -> new RuntimeException("Rola o podanym ID nie istnieje"));
+                existingUser.setRole(newRole);
+            }
+
+            appUserService.save(existingUser);
+            redirectAttributes.addFlashAttribute("flashSuccess", "flash.user.update.success");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("flashError", "flash.user.update.error");
         }
 
-        appUserService.save(existingUser);
-        redirectAttributes.addFlashAttribute("successMessage", "Dane użytkownika zostały zaktualizowane.");
         return "redirect:/client-list";
     }
 }

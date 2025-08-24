@@ -61,9 +61,9 @@ public class ClientListController {
     public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             appUserService.deleteUserById(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Użytkownik został usunięty.");
+            redirectAttributes.addFlashAttribute("flashSuccess", "flash.user.delete.success");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Nie udało się usunąć użytkownika.");
+            redirectAttributes.addFlashAttribute("flashError", "flash.user.delete.error");
         }
         return "redirect:/client-list";
     }
