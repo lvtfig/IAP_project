@@ -4,6 +4,7 @@ import pl.lj.iap_project.dto.AppUserRegistrationDto;
 import pl.lj.iap_project.entity.AppUser;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public interface AppUserService {
@@ -11,7 +12,7 @@ public interface AppUserService {
     Optional<AppUser> findByEmail(String email);
     void enableUser(String email);
     //void registerUser(AppUser user);
-    void registerUser(AppUserRegistrationDto dto);
+    void registerUser(AppUserRegistrationDto dto, Locale locale);
     boolean confirmToken(String token);
     List<AppUser> findAll();
     void deleteUserById(Long id);

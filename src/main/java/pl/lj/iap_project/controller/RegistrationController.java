@@ -2,6 +2,7 @@ package pl.lj.iap_project.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import pl.lj.iap_project.dto.AppUserRegistrationDto;
 import pl.lj.iap_project.service.AppUserService;
 import pl.lj.iap_project.service.RecaptchaService;
+
+import java.util.Locale;
 
 @Controller
 public class RegistrationController {
@@ -45,7 +48,8 @@ public class RegistrationController {
         }
 
         try {
-            appUserService.registerUser(userDto);
+            Locale locale = LocaleContextHolder.getLocale();
+            appUserService.registerUser(userDto, locale);
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
             return "register";
@@ -64,7 +68,7 @@ public class RegistrationController {
     public String confirm(@RequestParam("token") String token) {
         boolean confirmed = appUserService.confirmToken(token);
         if (confirmed) {
-            return "Konto zostało aktywowane!";
+            return "Konto zostało aktywowane! Account has been activated!";
         } else {
             return "Nieprawidłowy lub wygasły token.";
         }

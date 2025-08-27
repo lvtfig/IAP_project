@@ -18,10 +18,7 @@ import pl.lj.iap_project.service.AppUserService;
 import pl.lj.iap_project.service.VerificationTokenService;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class AppUserServiceImpl implements AppUserService {
@@ -90,7 +87,7 @@ public class AppUserServiceImpl implements AppUserService {
     }
 
     @Override
-    public void registerUser(AppUserRegistrationDto dto) {
+    public void registerUser(AppUserRegistrationDto dto, Locale locale) {
         // is email used already
         if (appUserRepository.findByEmail(dto.getEmail()).isPresent()) {
             throw new IllegalArgumentException("Użytkownik o podanym adresie e-mail już istnieje.");
@@ -124,12 +121,19 @@ public class AppUserServiceImpl implements AppUserService {
         verificationTokenService.save(verificationToken);
 
         // sending activation email
-        String link = "http://localhost:8080/api/registration/confirm?token=" + token;
-        String message = "Dziękujemy za rejestrację. Kliknij poniższy link, aby aktywować swoje konto:\n" + link;
+        // Wczytaj odpowiedni bundle na podstawie locale
+        ResourceBundle bundle = ResourceBundle.getBundle("i18n.messages", locale);
+        String subject = bundle.getString("email.activation.subject");
+        String content = bundle.getString("email.activation.content");
 
+        // Podstawienie linku do treści
+        String link = "http://localhost:8080/api/registration/confirm?token=" + token;
+        String message = content + "\n" + link;
+
+        // Wyślij wiadomość
         SimpleMailMessage mailMessage = new SimpleMailMessage();
         mailMessage.setTo(user.getEmail());
-        mailMessage.setSubject("Aktywacja konta");
+        mailMessage.setSubject(subject);
         mailMessage.setText(message);
 
         javaMailSender.send(mailMessage);
