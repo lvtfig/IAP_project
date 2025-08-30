@@ -19,13 +19,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 @Service
 public class InvoiceServiceImpl implements InvoiceService {
 
 
     @Override
-    public void generateInvoice(Reservation reservation, HttpServletResponse response) throws IOException {
+    public void generateInvoice(Reservation reservation, HttpServletResponse response, Locale locale) throws IOException {
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "attachment; filename=faktura_" + reservation.getId() + ".pdf");
 
@@ -33,31 +37,38 @@ public class InvoiceServiceImpl implements InvoiceService {
         PdfDocument pdfDoc = new PdfDocument(writer);
         Document document = new Document(pdfDoc);
 
-        //  Wczytywanie czcionki Arial z pliku
+        // Czcionka
         byte[] fontBytes = Files.readAllBytes(Paths.get("src/main/resources/fonts/Arial.ttf"));
         PdfFont font = PdfFontFactory.createFont(fontBytes, PdfEncodings.IDENTITY_H, PdfFontFactory.EmbeddingStrategy.PREFER_EMBEDDED);
-
         document.setFont(font);
+
+        // Wczytaj tłumaczenia
+        ResourceBundle bundle = ResourceBundle.getBundle("i18n.messages", locale);
 
         AppUser user = reservation.getCustomer();
         Vehicle vehicle = reservation.getVehicle();
 
-        document.add(new Paragraph("Faktura za rezerwację pojazdu")
-                .setBold()
-                .setFontSize(14));
+        document.add(new Paragraph(bundle.getString("invoice.title")).setBold().setFontSize(14));
 
-        document.add(new Paragraph("\nDane klienta:").setBold());
-        document.add(new Paragraph("Imię: " + user.getFirstName()));
-        document.add(new Paragraph("Nazwisko: " + user.getLastName()));
-        document.add(new Paragraph("Email: " + user.getEmail()));
-        document.add(new Paragraph("Konto aktywne: " + (user.isEnabled() ? "Tak" : "Nie")));
+        document.add(new Paragraph("\n" + bundle.getString("invoice.customerData")).setBold());
+        document.add(new Paragraph(bundle.getString("invoice.firstName") + ": " + user.getFirstName()));
+        document.add(new Paragraph(bundle.getString("invoice.lastName") + ": " + user.getLastName()));
+        document.add(new Paragraph(bundle.getString("invoice.email") + ": " + user.getEmail()));
+        document.add(new Paragraph(bundle.getString("invoice.enabled") + ": " +
+                (user.isEnabled() ? bundle.getString("invoice.yes") : bundle.getString("invoice.no"))));
 
-        document.add(new Paragraph("\nDane pojazdu:").setBold());
-        document.add(new Paragraph("Model: " + vehicle.getModel()));
-        document.add(new Paragraph("Rok produkcji: " + vehicle.getYear()));
-        document.add(new Paragraph("Moc: " + vehicle.getHorsepower() + " KM"));
+        document.add(new Paragraph("\n" + bundle.getString("invoice.vehicleData")).setBold());
+        document.add(new Paragraph(bundle.getString("invoice.model") + ": " + vehicle.getModel()));
+        document.add(new Paragraph(bundle.getString("invoice.year") + ": " + vehicle.getYear()));
+        document.add(new Paragraph(bundle.getString("invoice.horsepower") + ": " + vehicle.getHorsepower() + " KM"));
 
-        document.add(new Paragraph("\nData utworzenia rezerwacji: " + reservation.getCreatedAt()));
+        DateTimeFormatter formatter = DateTimeFormatter
+                .ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
+                .withLocale(locale);
+
+        String formattedDate = reservation.getCreatedAt().format(formatter);
+
+        document.add(new Paragraph("\n" + bundle.getString("invoice.createdAt") + ": " + formattedDate));
 
         document.close();
     }

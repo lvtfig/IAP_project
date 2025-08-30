@@ -4,6 +4,7 @@ import java.io.IOException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -218,15 +220,14 @@ public class ReservationController {
                 return;
             }
 
-            invoiceService.generateInvoice(reservation, response);
+            Locale locale = LocaleContextHolder.getLocale();
+            invoiceService.generateInvoice(reservation, response, locale);
 
         } catch (IOException e) {
-            // Wysłanie błędu tylko jeśli jeszcze nie wysłano
             try {
                 response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
                         "Błąd podczas generowania faktury.");
             } catch (IOException ignored) {
-                // Jeśli nie uda się wysłać błędu — logowanie lub ciche zignorowanie
             }
         }
     }
